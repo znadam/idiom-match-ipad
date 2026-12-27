@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>成语俗语连连看 · iPad Apple Pencil 版</title>
+  <style>
+    :root {
+      --paper-bg: #FAF8F2;
+      --card-bg: #FFFFFF;
+      --ink-color: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E0D5;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --shadow: 0 4px 14px rgba(31, 41, 55, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper-bg);
+      color: var(--ink-color);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Kaiti SC", "STKaiti", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563EB, #3B82F6);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-color);
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    select {
+      padding-right: 28px;
+      background-color: #fff;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: #1D4ED8;
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      color: #92400E;
+      border-color: #FCD34D;
+    }
+
+    .btn-ghost {
+      background: #F9FAFB;
+    }
+
+    .pill-status {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main Paper Board */
+    .board-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(31, 41, 55, 0.06);
+      overflow: hidden;
+      touch-action: none;
+      background-image:
+        radial-gradient(rgba(156, 163, 175, 0.18) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    canvas#drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .columns {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      height: 100%;
+      padding: 22px clamp(20px, 5vw, 64px);
+      gap: 20px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      width: min(36%, 310px);
+      gap: 12px;
+    }
+
+    .word-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 2px solid #E5E7EB;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .col-right .word-card {
+      flex-direction: row-reverse;
+    }
+
+    .word-text {
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #111827;
+      flex: 1;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .speak-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #F3F4F6;
+      color: #4B5563;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      pointer-events: none;
+      transition: background 0.15s, color 0.15s, transform 0.15s;
+    }
+
+    .anchor-dot {
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3.5px solid #9CA3AF;
+      transform: translateY(-50%);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .col-left .anchor-dot {
+      right: -12px;
+    }
+
+    .col-right .anchor-dot {
+      left: -12px;
+    }
+
+    /* Interactive States */
+    .word-card.speaking {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.02);
+    }
+
+    .word-card.speaking .speak-btn {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .word-card.active-source {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+    }
+
+    .word-card.active-source .anchor-dot,
+    .word-card.hover-target .anchor-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+      transform: translateY(-50%) scale(1.25);
+    }
+
+    .word-card.hover-target {
+      border-color: var(--accent);
+      background: #EFF6FF;
+      transform: scale(1.03);
+    }
+
+    .word-card.connected .anchor-dot {
+      border-color: #2563EB;
+      background: #2563EB;
+    }
+
+    .word-card.state-correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .word-card.state-correct .anchor-dot {
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .word-card.state-wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .word-card.state-wrong .anchor-dot {
+      border-color: var(--red);
+      background: var(--red);
+    }
+
+    .result-badge {
+      position: absolute;
+      top: -10px;
+      right: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      display: none;
+      pointer-events: none;
+    }
+
+    .word-card.state-correct .result-badge {
+      display: inline-block;
+      background: var(--green);
+    }
+
+    .word-card.state-wrong .result-badge {
+      display: inline-block;
+      background: var(--red);
+    }
+
+    /* Footer bar */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 16px;
+      z-index: 20;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint-strong {
+      color: var(--ink-color);
+      font-weight: 700;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Answer overlay banner */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 84px;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal for Word Bank */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 22px;
+      width: min(640px, 100%);
+      max-height: 86dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .form-row input, .form-row textarea {
+      font-family: inherit;
+      font-size: 15px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    .form-row input:focus, .form-row textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .col { width: 42%; }
+      .word-card { padding: 12px 10px; min-height: 62px; }
+      .word-text { font-size: 18px; }
+      .speak-btn { width: 28px; height: 28px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">连</div>
+        <div>
+          <div class="brand-title">成语俗语连连看</div>
+          <div class="brand-sub">支持 Apple Pencil 划笔连线 · 轻点文字语音朗读</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="levelSelect" title="选择题库关卡"></select>
+        <button id="speedBtn" class="btn-ghost" title="切换朗读语速">🔊 语速：慢速</button>
+        <button id="shuffleBtn" class="btn-ghost">🔀 打乱顺序</button>
+        <button id="bankBtn" class="btn-ghost">📚 题库 / 加题</button>
+        <span id="progressPill" class="pill-status">已连 0 / 5</span>
+      </div>
+    </header>
+
+    <!-- Main Playfield -->
+    <main id="boardWrap" class="board-wrap">
+      <canvas id="drawCanvas"></canvas>
+      <div class="columns">
+        <div id="leftCol" class="col col-left"></div>
+        <div id="rightCol" class="col col-right"></div>
+      </div>
+    </main>
+
+    <!-- Footer Controls -->
+    <footer class="footer">
+      <div id="hintText" class="hint-text">
+        <span>✏️</span>
+        <span>用 <span class="hint-strong">Apple Pencil 或手指</span>：轻点文字听读音，按住卡片拖到对面完成连线</span>
+      </div>
+      <div class="footer-actions">
+        <button id="undoBtn" class="btn-ghost">↩️ 撤销上一条</button>
+        <button id="clearBtn" class="btn-ghost">🧹 清空重连</button>
+        <button id="checkBtn" class="btn-primary">✅ 检查连线</button>
+        <button id="showAnswerBtn" class="btn-amber">👀 显示正确答案</button>
+        <button id="readAllBtn" class="btn-success" style="display:none;">🔊 朗读全部正确成语</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Custom Word Bank Modal -->
+  <div id="bankModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📚 题库管理（新建或编辑关卡）</h2>
+        <button id="closeModalBtn" class="btn-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>关卡名称</label>
+          <input id="customTitle" type="text" placeholder="例如：第 5 关：安安专属练习" />
+        </div>
+        <div class="form-row">
+          <label>词条配对（每行一组，用空格、横杠 - 或逗号分隔，建议 4～6 组）</label>
+          <textarea id="customPairs" rows="7" placeholder="三人行 - 必有我师&#10;初生牛犊 - 不怕虎&#10;事不关己 - 高高挂起&#10;君子动口 - 不动手&#10;刀子嘴 - 豆腐心"></textarea>
+        </div>
+        <div style="font-size: 13px; color: var(--muted);">
+          提示：新增的关卡会自动保存在当前 iPad 的 Safari 本地缓存里，下次打开仍在。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="resetBankBtn" class="btn-ghost">恢复默认题库</button>
+        <button id="saveLevelBtn" class="btn-primary">保存并开始这关</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================== 1. 内置题库 ==================
+    const DEFAULT_LEVELS = [
+      {
+        id: "screenshot-1",
+        title: "第 1 关：截图原题（经典俗语）",
+        // 第一关默认保留截图里的右侧初始顺序，方便对照
+        initialRightOrder: [4, 2, 0, 1, 3],
+        pairs: [
+          { left: "三人行", right: "必有我师" },
+          { left: "初生牛犊", right: "不怕虎" },
+          { left: "事不关己", right: "高高挂起" },
+          { left: "君子动口", right: "不动手" },
+          { left: "刀子嘴", right: "豆腐心" }
+        ]
+      },
+      {
+        id: "proverb-2",
+        title: "第 2 关：常见名言俗语",
+        pairs: [
+          { left: "冰冻三尺", right: "非一日之寒" },
+          { left: "千里之行", right: "始于足下" },
+          { left: "塞翁失马", right: "焉知非福" },
+          { left: "百闻不如", right: "一见" },
+          { left: "知己知彼", right: "百战不殆" }
+        ]
+      },
+      {
+        id: "xiehouyu-3",
+        title: "第 3 关：趣味歇后语",
+        pairs: [
+          { left: "竹篮打水", right: "一场空" },
+          { left: "小葱拌豆腐", right: "一清二白" },
+          { left: "芝麻开花", right: "节节高" },
+          { left: "肉包子打狗", right: "有去无回" },
+          { left: "泥菩萨过江", right: "自身难保" }
+        ]
+      },
+      {
+        id: "poem-4",
+        title: "第 4 关：古诗名句连线",
+        pairs: [
+          { left: "床前明月光", right: "疑是地上霜" },
+          { left: "春眠不觉晓", right: "处处闻啼鸟" },
+          { left: "白日依山尽", right: "黄河入海流" },
+          { left: "鹅鹅鹅", right: "曲项向天歌" },
+          { left: "锄禾日当午", right: "汗滴禾下土" }
+        ]
+      }
+    ];
+
+    const ANSWER_COLORS = ["#16A34A", "#2563EB", "#9333EA", "#EA580C", "#0D9488", "#DB2777"];
+    const STORAGE_KEY = "idiom_match_ipad_levels_v1";
+
+    function loadLevels() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_LEVELS));
+    }
+
+    function saveLevels() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(levels));
+      } catch (e) {}
+    }
+
+    // ================== 2. 状态变量 ==================
+    let levels = loadLevels();
+    let currentLevelIndex = 0;
+    let leftItems = [];   // [{ pairIdx, text }]
+    let rightItems = [];  // [{ pairIdx, text }]
+    let connections = []; // [{ leftIdx, rightIdx, points: [{x,y}], status: 'neutral'|'correct'|'wrong' }]
+    let showingAnswer = false;
+    let checked = false;
+    let speechRate = 0.82; // 慢速适合小朋友听字音
+
+    // 交互状态（支持 Apple Pencil 拖拽连线 + 轻点朗读 + 点选兜底）
+    let activeDrag = null; // { pointerId, startSide, startIndex, startX, startY, moved, points: [{x,y}], hoverSide, hoverIndex }
+    let tapSelected = null; // { side, index } 如果轻点一边再轻点另一边也能连线
+
+    // DOM
+    const boardWrap = document.getElementById("boardWrap");
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    const leftCol = document.getElementById("leftCol");
+    const rightCol = document.getElementById("rightCol");
+    const levelSelect = document.getElementById("levelSelect");
+    const progressPill = document.getElementById("progressPill");
+    const hintText = document.getElementById("hintText");
+    const readAllBtn = document.getElementById("readAllBtn");
+    const showAnswerBtn = document.getElementById("showAnswerBtn");
+    const speedBtn = document.getElementById("speedBtn");
+    const toastEl = document.getElementById("toast");
+
+    // ================== 3. 语音与音效 ==================
+    let zhVoice = null;
+    function pickChineseVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      zhVoice =
+        voices.find(v => v.lang === "zh-CN" && /Tingting|Siri|Meijia|Sinji|Xiaoxiao/i.test(v.name)) ||
+        voices.find(v => v.lang === "zh-CN") ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("zh")) ||
+        null;
+    }
+    if ("speechSynthesis" in window) {
+      pickChineseVoice();
+      window.speechSynthesis.onvoiceschanged = pickChineseVoice;
+    }
+
+    function speakText(text, cardEl = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音朗读");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-CN";
+      utter.rate = speechRate;
+      utter.pitch = 1.05;
+      if (zhVoice) utter.voice = zhVoice;
+
+      if (cardEl) {
+        document.querySelectorAll(".word-card.speaking").forEach(el => el.classList.remove("speaking"));
+        cardEl.classList.add("speaking");
+        utter.onend = () => cardEl.classList.remove("speaking");
+        utter.onerror = () => cardEl.classList.remove("speaking");
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    // 轻柔的 WebAudio 反馈音效（不依赖外部音频文件）
+    let audioCtx = null;
+    function playTone(freqs, duration = 0.14, type = "sine") {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          gain.gain.setValueAtTime(0.001, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + duration + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    // ================== 4. 关卡初始化与渲染 ==================
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function populateLevelSelect() {
+      levelSelect.innerHTML = "";
+      levels.forEach((lv, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = lv.title;
+        if (idx === currentLevelIndex) opt.selected = true;
+        levelSelect.appendChild(opt);
+      });
+    }
+
+    function initLevel(idx, keepInitialOrder = true) {
+      currentLevelIndex = idx;
+      const lv = levels[idx];
+      connections = [];
+      showingAnswer = false;
+      checked = false;
+      tapSelected = null;
+      readAllBtn.style.display = "none";
+      showAnswerBtn.textContent = "👀 显示正确答案";
+
+      leftItems = lv.pairs.map((p, i) => ({ pairIdx: i, text: p.left }));
+
+      if (keepInitialOrder && Array.isArray(lv.initialRightOrder) && lv.initialRightOrder.length === lv.pairs.length) {
+        rightItems = lv.initialRightOrder.map(pairIdx => ({
+          pairIdx,
+          text: lv.pairs[pairIdx].right
+        }));
+      } else {
+        // 打乱右侧顺序，且尽量避免全部与左侧同行
+        let order = shuffleArray(lv.pairs.map((_, i) => i));
+        if (order.length > 1 && order.every((v, i) => v === i)) {
+          order.push(order.shift());
+        }
+        rightItems = order.map(pairIdx => ({
+          pairIdx,
+          text: lv.pairs[pairIdx].right
+        }));
+      }
+
+      renderCards();
+      updateStatusUI();
+      resizeCanvas();
+      drawAll();
+    }
+
+    function renderCards() {
+      leftCol.innerHTML = "";
+      rightCol.innerHTML = "";
+
+      leftItems.forEach((item, idx) => {
+        const card = createCard("left", idx, item.text);
+        leftCol.appendChild(card);
+      });
+
+      rightItems.forEach((item, idx) => {
+        const card = createCard("right", idx, item.text);
+        rightCol.appendChild(card);
+      });
+    }
+
+    function createCard(side, index, text) {
+      const div = document.createElement("div");
+      div.className = "word-card";
+      div.dataset.side = side;
+      div.dataset.index = index;
+      div.innerHTML = `
+        <span class="speak-btn" aria-hidden="true">🔊</span>
+        <span class="word-text">${escapeHtml(text)}</span>
+        <span class="anchor-dot" aria-hidden="true"></span>
+        <span class="result-badge"></span>
+      `;
+      div.addEventListener("pointerdown", onCardPointerDown);
+      return div;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[m]);
+    }
+
+    function getCardEl(side, index) {
+      const col = side === "left" ? leftCol : rightCol;
+      return col.querySelector(`.word-card[data-index="${index}"]`);
+    }
+
+    function getAnchorPoint(side, index) {
+      const card = getCardEl(side, index);
+      if (!card) return { x: 0, y: 0 };
+      const boardRect = boardWrap.getBoundingClientRect();
+      const dot = card.querySelector(".anchor-dot");
+      const dotRect = dot.getBoundingClientRect();
+      return {
+        x: dotRect.left + dotRect.width / 2 - boardRect.left,
+        y: dotRect.top + dotRect.height / 2 - boardRect.top
+      };
+    }
+
+    // ================== 5. Apple Pencil / 触控连线交互 ==================
+    function getBoardPoint(e) {
+      const rect = boardWrap.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    function hitTestCard(clientX, clientY, targetSide) {
+      const col = targetSide === "left" ? leftCol : rightCol;
+      const cards = col.querySelectorAll(".word-card");
+      for (const card of cards) {
+        const r = card.getBoundingClientRect();
+        // 稍微扩大一点吸附范围（上下左右各 +16px），用 Apple Pencil 画线更顺手
+        const pad = 16;
+        if (
+          clientX >= r.left - pad &&
+          clientX <= r.right + pad &&
+          clientY >= r.top - pad &&
+          clientY <= r.bottom + pad
+        ) {
+          return Number(card.dataset.index);
+        }
+      }
+      return null;
+    }
+
+    function onCardPointerDown(e) {
+      e.preventDefault();
+      const card = e.currentTarget;
+      const side = card.dataset.side;
+      const index = Number(card.dataset.index);
+      const text = side === "left" ? leftItems[index].text : rightItems[index].text;
+
+      // 立即用语音朗读当前点到的字（在手势内同步触发，确保 iPad Safari 发声）
+      speakText(text, card);
+
+      const pt = getBoardPoint(e);
+      const anchor = getAnchorPoint(side, index);
+
+      activeDrag = {
+        pointerId: e.pointerId,
+        startSide: side,
+        startIndex: index,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        moved: false,
+        points: [anchor, pt],
+        hoverIndex: null
+      };
+
+      boardWrap.setPointerCapture(e.pointerId);
+      clearHoverStates();
+      card.classList.add("active-source");
+      drawAll();
+    }
+
+    boardWrap.addEventListener("pointermove", (e) => {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+      e.preventDefault();
+
+      const dx = e.clientX - activeDrag.startClientX;
+      const dy = e.clientY - activeDrag.startClientY;
+      if (!activeDrag.moved && Math.hypot(dx, dy) > 14) {
+        activeDrag.moved = true;
+        // 一旦开始划笔，清除之前的点选态
+        clearTapSelected();
+      }
+
+      if (activeDrag.moved) {
+        const pt = getBoardPoint(e);
+        const last = activeDrag.points[activeDrag.points.length - 1];
+        if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) > 3) {
+          activeDrag.points.push(pt);
+        }
+
+        const oppSide = activeDrag.startSide === "left" ? "right" : "left";
+        const hitIdx = hitTestCard(e.clientX, e.clientY, oppSide);
+        if (hitIdx !== activeDrag.hoverIndex) {
+          clearHoverStates();
+          activeDrag.hoverIndex = hitIdx;
+          if (hitIdx !== null) {
+            const targetCard = getCardEl(oppSide, hitIdx);
+            if (targetCard) targetCard.classList.add("hover-target");
+          }
+        }
+        drawAll();
+      }
+    });
+
+    function finishDrag(e) {
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+      const drag = activeDrag;
+      activeDrag = null;
+
+      try { boardWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+      clearHoverStates();
+      document.querySelectorAll(".word-card.active-source").forEach(el => el.classList.remove("active-source"));
+
+      const oppSide = drag.startSide === "left" ? "right" : "left";
+
+      if (drag.moved) {
+        // 拖拽结束：判断是否落到对面某个词条上
+        const hitIdx = hitTestCard(e.clientX, e.clientY, oppSide);
+        if (hitIdx !== null) {
+          const leftIdx = drag.startSide === "left" ? drag.startIndex : hitIdx;
+          const rightIdx = drag.startSide === "right" ? drag.startIndex : hitIdx;
+          addConnection(leftIdx, rightIdx, drag.points);
+        }
+      } else {
+        // 轻点行为：除了已经朗读字音外，还支持“先点左边、再点右边”的辅助连线
+        if (tapSelected && tapSelected.side !== drag.startSide) {
+          const leftIdx = drag.startSide === "left" ? drag.startIndex : tapSelected.index;
+          const rightIdx = drag.startSide === "right" ? drag.startIndex : tapSelected.index;
+          clearTapSelected();
+          addConnection(leftIdx, rightIdx, null);
+        } else {
+          clearTapSelected();
+          tapSelected = { side: drag.startSide, index: drag.startIndex };
+          const c = getCardEl(drag.startSide, drag.startIndex);
+          if (c) c.classList.add("active-source");
+        }
+      }
+
+      drawAll();
+    }
+
+    boardWrap.addEventListener("pointerup", finishDrag);
+    boardWrap.addEventListener("pointercancel", finishDrag);
+
+    function clearHoverStates() {
+      document.querySelectorAll(".word-card.hover-target").forEach(el => el.classList.remove("hover-target"));
+    }
+
+    function clearTapSelected() {
+      tapSelected = null;
+      document.querySelectorAll(".word-card.active-source").forEach(el => el.classList.remove("active-source"));
+    }
+
+    function addConnection(leftIdx, rightIdx, rawPoints) {
+      // 如果之前已经检查过，重新连线时重置检查状态
+      if (checked) {
+        checked = false;
+        connections.forEach(c => c.status = "neutral");
+      }
+
+      // 替换掉同一个左边或同一个右边已有的连线（方便小朋友直接改错）
+      connections = connections.filter(c => c.leftIdx !== leftIdx && c.rightIdx !== rightIdx);
+
+      // 将手绘笔迹首尾自然对齐到两端圆点
+      const pStart = getAnchorPoint("left", leftIdx);
+      const pEnd = getAnchorPoint("right", rightIdx);
+
+      let strokePts = null;
+      if (rawPoints && rawPoints.length >= 4) {
+        // 如果是从右往左画的，反转一下，保持从左到右
+        const first = rawPoints[0];
+        const distStartLeft = Math.hypot(first.x - pStart.x, first.y - pStart.y);
+        const distStartRight = Math.hypot(first.x - pEnd.x, first.y - pEnd.y);
+        const ordered = distStartLeft <= distStartRight ? rawPoints.slice() : rawPoints.slice().reverse();
+        ordered[0] = pStart;
+        ordered[ordered.length - 1] = pEnd;
+        strokePts = ordered;
+      }
+
+      connections.push({
+        leftIdx,
+        rightIdx,
+        points: strokePts,
+        status: "neutral"
+      });
+
+      playTone([523.25, 659.25], 0.11);
+      updateStatusUI();
+      drawAll();
+    }
+
+    // ================== 6. 检查答案 & 显示正确答案 ==================
+    function checkConnections() {
+      if (connections.length === 0) {
+        showToast("请先用笔或手指连几条线吧 ✏️");
+        return;
+      }
+
+      checked = true;
+      let correctCount = 0;
+
+      connections.forEach(conn => {
+        const isCorrect = leftItems[conn.leftIdx].pairIdx === rightItems[conn.rightIdx].pairIdx;
+        conn.status = isCorrect ? "correct" : "wrong";
+        if (isCorrect) correctCount++;
+      });
+
+      const total = leftItems.length;
+      updateStatusUI();
+      drawAll();
+
+      if (correctCount === total && connections.length === total) {
+        playTone([523.25, 659.25, 783.99, 1046.5], 0.22);
+        showToast(`🎉 太棒了！全部 ${total} 组都连对了！`);
+        speakText("太棒了！全部都连对了！");
+        readAllBtn.style.display = "inline-flex";
+      } else {
+        playTone([392, 330], 0.16);
+        showToast(`答对 ${correctCount} / ${total} 组，红色线条可以重新连，或点“显示正确答案”`);
+      }
+    }
+
+    function toggleShowAnswer() {
+      showingAnswer = !showingAnswer;
+      showAnswerBtn.textContent = showingAnswer ? "🙈 隐藏正确答案" : "👀 显示正确答案";
+      readAllBtn.style.display = showingAnswer ? "inline-flex" : (checked && connections.length === leftItems.length ? "inline-flex" : "none");
+      if (showingAnswer) {
+        showToast("已用彩色虚线标出全部正确答案");
+      }
+      drawAll();
+    }
+
+    function readAllCorrectIdioms() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const lv = levels[currentLevelIndex];
+      const fullSentences = lv.pairs.map(p => `${p.left}，${p.right}`).join("。");
+      speakText(fullSentences);
+      showToast("🔊 正在按顺序朗读全部正确成语...");
+    }
+
+    function updateStatusUI() {
+      const total = leftItems.length;
+      progressPill.textContent = `已连 ${connections.length} / ${total}`;
+
+      // 清除卡片状态
+      document.querySelectorAll(".word-card").forEach(card => {
+        card.classList.remove("connected", "state-correct", "state-wrong");
+        const badge = card.querySelector(".result-badge");
+        if (badge) badge.textContent = "";
+      });
+
+      connections.forEach(conn => {
+        const lc = getCardEl("left", conn.leftIdx);
+        const rc = getCardEl("right", conn.rightIdx);
+        if (!lc || !rc) return;
+
+        lc.classList.add("connected");
+        rc.classList.add("connected");
+
+        if (conn.status === "correct") {
+          lc.classList.add("state-correct");
+          rc.classList.add("state-correct");
+          lc.querySelector(".result-badge").textContent = "✓ 正确";
+          rc.querySelector(".result-badge").textContent = "✓ 正确";
+        } else if (conn.status === "wrong") {
+          lc.classList.add("state-wrong");
+          rc.classList.add("state-wrong");
+          lc.querySelector(".result-badge").textContent = "✗ 再想想";
+          rc.querySelector(".result-badge").textContent = "✗ 再想想";
+        }
+      });
+
+      if (connections.length === total && !checked) {
+        hintText.innerHTML = `<span>✨</span><span>全部连完啦！点击右下角 <span class="hint-strong">“检查连线”</span> 或 <span class="hint-strong">“显示正确答案”</span></span>`;
+      } else {
+        hintText.innerHTML = `<span>✏️</span><span>用 <span class="hint-strong">Apple Pencil 或手指</span>：轻点文字听读音，按住卡片拖到对面完成连线</span>`;
+      }
+    }
+
+    // ================== 7. Canvas 顺滑手绘线条绘制 ==================
+    function resizeCanvas() {
+      const rect = boardWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawAll();
+    }
+
+    function drawSmoothPath(points, color, width, dashed = false) {
+      if (!points || points.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (dashed) ctx.setLineDash([10, 8]);
+
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      if (points.length === 2) {
+        ctx.lineTo(points[1].x, points[1].y);
+      } else {
+        for (let i = 1; i < points.length - 1; i++) {
+          const midX = (points[i].x + points[i + 1].x) / 2;
+          const midY = (points[i].y + points[i + 1].y) / 2;
+          ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+        }
+        const last = points[points.length - 1];
+        ctx.lineTo(last.x, last.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBezierLink(p1, p2, color, width, dashed = false, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      if (dashed) ctx.setLineDash([9, 7]);
+
+      const dx = Math.abs(p2.x - p1.x) * 0.45;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.bezierCurveTo(p1.x + dx, p1.y, p2.x - dx, p2.y, p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAll() {
+      const rect = boardWrap.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      // 1. 先画“正确答案”参考线（如果已开启）
+      if (showingAnswer) {
+        leftItems.forEach((lItem, lIdx) => {
+          const rIdx = rightItems.findIndex(r => r.pairIdx === lItem.pairIdx);
+          if (rIdx !== -1) {
+            const p1 = getAnchorPoint("left", lIdx);
+            const p2 = getAnchorPoint("right", rIdx);
+            const color = ANSWER_COLORS[lIdx % ANSWER_COLORS.length];
+            drawBezierLink(p1, p2, color, 5, true, 0.85);
+          }
+        });
+      }
+
+      // 2. 画用户已连的线
+      connections.forEach(conn => {
+        const p1 = getAnchorPoint("left", conn.leftIdx);
+        const p2 = getAnchorPoint("right", conn.rightIdx);
+
+        let color = "#2563EB";
+        let dashed = false;
+        if (conn.status === "correct") {
+          color = "#16A34A";
+        } else if (conn.status === "wrong") {
+          color = "#DC2626";
+          dashed = true;
+        }
+
+        // 如果开启了显示正确答案，稍微淡化用户连错的线避免遮挡
+        const alpha = showingAnswer && conn.status === "wrong" ? 0.35 : 1;
+
+        if (conn.points && conn.points.length >= 4 && !showingAnswer) {
+          // 保留孩子用 Apple Pencil 画出的真实流畅笔迹（端点跟随卡片最新位置）
+          const pts = conn.points.slice();
+          pts[0] = p1;
+          pts[pts.length - 1] = p2;
+          drawSmoothPath(pts, color, 4.5, dashed);
+        } else {
+          drawBezierLink(p1, p2, color, 4.5, dashed, alpha);
+        }
+      });
+
+      // 3. 画正在拖拽中的实时笔迹
+      if (activeDrag && activeDrag.moved && activeDrag.points.length >= 2) {
+        drawSmoothPath(activeDrag.points, "#3B82F6", 4.5, false);
+      }
+    }
+
+    // ================== 8. 按钮与题库弹窗事件 ==================
+    levelSelect.addEventListener("change", () => {
+      initLevel(Number(levelSelect.value), true);
+    });
+
+    speedBtn.addEventListener("click", () => {
+      if (speechRate < 0.9) {
+        speechRate = 1.0;
+        speedBtn.textContent = "🔊 语速：正常";
+      } else {
+        speechRate = 0.8;
+        speedBtn.textContent = "🔊 语速：慢速";
+      }
+      speakText("语速已切换");
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      initLevel(currentLevelIndex, false);
+      showToast("已重新打乱右侧顺序");
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (connections.length === 0) return;
+      connections.pop();
+      checked = false;
+      connections.forEach(c => c.status = "neutral");
+      updateStatusUI();
+      drawAll();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      connections = [];
+      checked = false;
+      showingAnswer = false;
+      showAnswerBtn.textContent = "👀 显示正确答案";
+      readAllBtn.style.display = "none";
+      updateStatusUI();
+      drawAll();
+    });
+
+    document.getElementById("checkBtn").addEventListener("click", checkConnections);
+    showAnswerBtn.addEventListener("click", toggleShowAnswer);
+    readAllBtn.addEventListener("click", readAllCorrectIdioms);
+
+    // 题库弹窗
+    const bankModal = document.getElementById("bankModal");
+    const customTitle = document.getElementById("customTitle");
+    const customPairs = document.getElementById("customPairs");
+
+    document.getElementById("bankBtn").addEventListener("click", () => {
+      const cur = levels[currentLevelIndex];
+      customTitle.value = `第 ${levels.length + 1} 关：自定义练习`;
+      customPairs.value = cur.pairs.map(p => `${p.left} - ${p.right}`).join("\n");
+      bankModal.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      bankModal.classList.remove("open");
+    });
+
+    bankModal.addEventListener("click", (e) => {
+      if (e.target === bankModal) bankModal.classList.remove("open");
+    });
+
+    document.getElementById("saveLevelBtn").addEventListener("click", () => {
+      const title = customTitle.value.trim() || `自定义关卡 ${levels.length + 1}`;
+      const lines = customPairs.value.split("\n").map(l => l.trim()).filter(Boolean);
+      const pairs = [];
+      for (const line of lines) {
+        const parts = line.split(/[-—–,，\t]+|\s+/).map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          pairs.push({ left: parts[0], right: parts.slice(1).join("") });
+        }
+      }
+      if (pairs.length < 2) {
+        showToast("请至少输入 2 组配对词条");
+        return;
+      }
+      levels.push({
+        id: "custom-" + Date.now(),
+        title,
+        pairs
+      });
+      saveLevels();
+      currentLevelIndex = levels.length - 1;
+      populateLevelSelect();
+      initLevel(currentLevelIndex, false);
+      bankModal.classList.remove("open");
+      showToast(`已保存「${title}」`);
+    });
+
+    document.getElementById("resetBankBtn").addEventListener("click", () => {
+      levels = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
+      saveLevels();
+      currentLevelIndex = 0;
+      populateLevelSelect();
+      initLevel(0, true);
+      bankModal.classList.remove("open");
+      showToast("已恢复默认 4 关题库");
+    });
+
+    // 窗口旋转/缩放时自动重绘连线
+    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 200));
+
+    // 启动
+    populateLevelSelect();
+    initLevel(0, true);
+  </script>
+</body>
+</html>
