@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>成语俗语连连看 · iPad Apple Pencil 版</title>
+  <title>成语俗语连连看 v2 · iPad Apple Pencil 版</title>
   <style>
     :root {
       --paper-bg: #FAF8F2;
@@ -60,7 +60,7 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--border);
@@ -130,6 +130,7 @@
     select {
       padding-right: 28px;
       background-color: #fff;
+      max-width: 260px;
     }
 
     .btn-primary {
@@ -200,7 +201,7 @@
       justify-content: space-between;
       align-items: stretch;
       height: 100%;
-      padding: 22px clamp(20px, 5vw, 64px);
+      padding: 20px clamp(16px, 4.5vw, 56px);
       gap: 20px;
     }
 
@@ -208,8 +209,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-around;
-      width: min(36%, 310px);
-      gap: 12px;
+      width: min(38%, 340px);
+      gap: 10px;
     }
 
     .word-card {
@@ -217,8 +218,8 @@
       background: var(--card-bg);
       border: 2px solid #E5E7EB;
       border-radius: var(--radius);
-      padding: 16px 20px;
-      min-height: 74px;
+      padding: 14px 18px;
+      min-height: 70px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -234,13 +235,19 @@
     }
 
     .word-text {
-      font-size: clamp(22px, 3vw, 34px);
+      font-size: clamp(19px, 2.6vw, 31px);
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: #111827;
       flex: 1;
       text-align: center;
       pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .word-text.long-text {
+      font-size: clamp(16px, 2.1vw, 25px);
+      letter-spacing: 0.02em;
     }
 
     .speak-btn {
@@ -363,7 +370,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border);
@@ -388,11 +395,10 @@
     .footer-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    /* Answer overlay banner */
     .toast {
       position: fixed;
       left: 50%;
@@ -504,10 +510,11 @@
     }
 
     @media (max-width: 720px) {
-      .col { width: 42%; }
-      .word-card { padding: 12px 10px; min-height: 62px; }
-      .word-text { font-size: 18px; }
-      .speak-btn { width: 28px; height: 28px; font-size: 13px; }
+      .col { width: 43%; }
+      .word-card { padding: 10px 8px; min-height: 60px; }
+      .word-text { font-size: 17px; }
+      .word-text.long-text { font-size: 14px; }
+      .speak-btn { width: 26px; height: 26px; font-size: 12px; }
     }
   </style>
 </head>
@@ -518,13 +525,14 @@
       <div class="brand">
         <div class="brand-icon">连</div>
         <div>
-          <div class="brand-title">成语俗语连连看</div>
-          <div class="brand-sub">支持 Apple Pencil 划笔连线 · 轻点文字语音朗读</div>
+          <div class="brand-title">成语俗语连连看 <span style="font-size:12px;font-weight:600;color:#2563EB;background:#EFF6FF;padding:2px 7px;border-radius:999px;vertical-align:middle;">v2 · 15关</span></div>
+          <div class="brand-sub">Apple Pencil 划笔连线 · 轻点文字语音朗读</div>
         </div>
       </div>
 
       <div class="controls">
         <select id="levelSelect" title="选择题库关卡"></select>
+        <button id="nextLevelBtn" class="btn-ghost" title="进入下一关">下一关 ➡️</button>
         <button id="speedBtn" class="btn-ghost" title="切换朗读语速">🔊 语速：慢速</button>
         <button id="shuffleBtn" class="btn-ghost">🔀 打乱顺序</button>
         <button id="bankBtn" class="btn-ghost">📚 题库 / 加题</button>
@@ -548,8 +556,8 @@
         <span>用 <span class="hint-strong">Apple Pencil 或手指</span>：轻点文字听读音，按住卡片拖到对面完成连线</span>
       </div>
       <div class="footer-actions">
-        <button id="undoBtn" class="btn-ghost">↩️ 撤销上一条</button>
-        <button id="clearBtn" class="btn-ghost">🧹 清空重连</button>
+        <button id="undoBtn" class="btn-ghost">↩️ 撤销</button>
+        <button id="clearBtn" class="btn-ghost">🧹 重连</button>
         <button id="checkBtn" class="btn-primary">✅ 检查连线</button>
         <button id="showAnswerBtn" class="btn-amber">👀 显示正确答案</button>
         <button id="readAllBtn" class="btn-success" style="display:none;">🔊 朗读全部正确成语</button>
@@ -569,7 +577,7 @@
       <div class="modal-body">
         <div class="form-row">
           <label>关卡名称</label>
-          <input id="customTitle" type="text" placeholder="例如：第 5 关：安安专属练习" />
+          <input id="customTitle" type="text" placeholder="例如：第 16 关：安安专属练习" />
         </div>
         <div class="form-row">
           <label>词条配对（每行一组，用空格、横杠 - 或逗号分隔，建议 4～6 组）</label>
@@ -580,19 +588,18 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button id="resetBankBtn" class="btn-ghost">恢复默认题库</button>
+        <button id="resetBankBtn" class="btn-ghost">恢复默认 15 关题库</button>
         <button id="saveLevelBtn" class="btn-primary">保存并开始这关</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ================== 1. 内置题库 ==================
+    // ================== 1. 内置 15 关扩充成语与俗语题库（共 75 组） ==================
     const DEFAULT_LEVELS = [
       {
         id: "screenshot-1",
         title: "第 1 关：截图原题（经典俗语）",
-        // 第一关默认保留截图里的右侧初始顺序，方便对照
         initialRightOrder: [4, 2, 0, 1, 3],
         pairs: [
           { left: "三人行", right: "必有我师" },
@@ -604,7 +611,7 @@
       },
       {
         id: "proverb-2",
-        title: "第 2 关：常见名言俗语",
+        title: "第 2 关：常见名言俗语（一）",
         pairs: [
           { left: "冰冻三尺", right: "非一日之寒" },
           { left: "千里之行", right: "始于足下" },
@@ -614,8 +621,96 @@
         ]
       },
       {
-        id: "xiehouyu-3",
-        title: "第 3 关：趣味歇后语",
+        id: "proverb-3",
+        title: "第 3 关：常见名言俗语（二）",
+        pairs: [
+          { left: "读万卷书", right: "行万里路" },
+          { left: "吃一堑", right: "长一智" },
+          { left: "一寸光阴", right: "一寸金" },
+          { left: "世上无难事", right: "只怕有心人" },
+          { left: "失败乃", right: "成功之母" }
+        ]
+      },
+      {
+        id: "proverb-4",
+        title: "第 4 关：常见名言俗语（三）",
+        pairs: [
+          { left: "眼见为实", right: "耳听为虚" },
+          { left: "一言既出", right: "驷马难追" },
+          { left: "活到老", right: "学到老" },
+          { left: "三个臭皮匠", right: "顶个诸葛亮" },
+          { left: "书山有路勤为径", right: "学海无涯苦作舟" }
+        ]
+      },
+      {
+        id: "idiom-animal-5",
+        title: "第 5 关：四字成语（动物篇）",
+        pairs: [
+          { left: "井底", right: "之蛙" },
+          { left: "画蛇", right: "添足" },
+          { left: "守株", right: "待兔" },
+          { left: "亡羊", right: "补牢" },
+          { left: "狐假", right: "虎威" }
+        ]
+      },
+      {
+        id: "idiom-study-6",
+        title: "第 6 关：四字成语（勤学篇）",
+        pairs: [
+          { left: "囊萤", right: "映雪" },
+          { left: "悬梁", right: "刺股" },
+          { left: "凿壁", right: "偷光" },
+          { left: "闻鸡", right: "起舞" },
+          { left: "手不", right: "释卷" }
+        ]
+      },
+      {
+        id: "idiom-story-7",
+        title: "第 7 关：四字成语（寓言故事）",
+        pairs: [
+          { left: "愚公", right: "移山" },
+          { left: "精卫", right: "填海" },
+          { left: "夸父", right: "逐日" },
+          { left: "刻舟", right: "求剑" },
+          { left: "掩耳", right: "盗铃" }
+        ]
+      },
+      {
+        id: "idiom-virtue-8",
+        title: "第 8 关：四字成语（好品质）",
+        pairs: [
+          { left: "一丝", right: "不苟" },
+          { left: "持之", right: "以恒" },
+          { left: "助人", right: "为乐" },
+          { left: "诚实", right: "守信" },
+          { left: "拾金", right: "不昧" }
+        ]
+      },
+      {
+        id: "idiom8-9",
+        title: "第 9 关：八字成语（一）",
+        pairs: [
+          { left: "八仙过海", right: "各显神通" },
+          { left: "螳螂捕蝉", right: "黄雀在后" },
+          { left: "鹬蚌相争", right: "渔翁得利" },
+          { left: "当局者迷", right: "旁观者清" },
+          { left: "近朱者赤", right: "近墨者黑" }
+        ]
+      },
+      {
+        id: "idiom8-10",
+        title: "第 10 关：八字成语（二）",
+        pairs: [
+          { left: "既来之", right: "则安之" },
+          { left: "机不可失", right: "时不再来" },
+          { left: "水能载舟", right: "亦能覆舟" },
+          { left: "尺有所短", right: "寸有所长" },
+          { left: "己所不欲", right: "勿施于人" }
+        ]
+      },
+      {
+        id: "xiehouyu-11",
+        title: "第 11 关：趣味歇后语（一）",
         pairs: [
           { left: "竹篮打水", right: "一场空" },
           { left: "小葱拌豆腐", right: "一清二白" },
@@ -625,8 +720,19 @@
         ]
       },
       {
-        id: "poem-4",
-        title: "第 4 关：古诗名句连线",
+        id: "xiehouyu-12",
+        title: "第 12 关：趣味歇后语（二）",
+        pairs: [
+          { left: "十五个吊桶打水", right: "七上八下" },
+          { left: "猪八戒照镜子", right: "里外不是人" },
+          { left: "姜太公钓鱼", right: "愿者上钩" },
+          { left: "哑巴吃黄连", right: "有苦说不出" },
+          { left: "孔夫子搬家", right: "尽是输" }
+        ]
+      },
+      {
+        id: "poem-13",
+        title: "第 13 关：古诗名句（一）",
         pairs: [
           { left: "床前明月光", right: "疑是地上霜" },
           { left: "春眠不觉晓", right: "处处闻啼鸟" },
@@ -634,11 +740,34 @@
           { left: "鹅鹅鹅", right: "曲项向天歌" },
           { left: "锄禾日当午", right: "汗滴禾下土" }
         ]
+      },
+      {
+        id: "poem-14",
+        title: "第 14 关：古诗名句（二）",
+        pairs: [
+          { left: "飞流直下三千尺", right: "疑是银河落九天" },
+          { left: "举头望明月", right: "低头思故乡" },
+          { left: "野火烧不尽", right: "春风吹又生" },
+          { left: "两岸猿声啼不住", right: "轻舟已过万重山" },
+          { left: "小荷才露尖尖角", right: "早有蜻蜓立上头" }
+        ]
+      },
+      {
+        id: "antonym-15",
+        title: "第 15 关：反义词成语配对",
+        pairs: [
+          { left: "雪中送炭", right: "锦上添花" },
+          { left: "聚精会神", right: "三心二意" },
+          { left: "井井有条", right: "乱七八糟" },
+          { left: "实事求是", right: "弄虚作假" },
+          { left: "坚持不懈", right: "半途而废" }
+        ]
       }
     ];
 
     const ANSWER_COLORS = ["#16A34A", "#2563EB", "#9333EA", "#EA580C", "#0D9488", "#DB2777"];
-    const STORAGE_KEY = "idiom_match_ipad_levels_v1";
+    const STORAGE_KEY = "idiom_match_ipad_levels_v2";
+    const OLD_STORAGE_KEY = "idiom_match_ipad_levels_v1";
 
     function loadLevels() {
       try {
@@ -647,6 +776,17 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
+        // 自动迁移 v1 里用户自定义新增的关卡
+        const base = JSON.parse(JSON.stringify(DEFAULT_LEVELS));
+        const oldRaw = localStorage.getItem(OLD_STORAGE_KEY);
+        if (oldRaw) {
+          const oldLevels = JSON.parse(oldRaw);
+          if (Array.isArray(oldLevels)) {
+            const customOnes = oldLevels.filter(lv => lv && String(lv.id || "").startsWith("custom-"));
+            if (customOnes.length > 0) base.push(...customOnes);
+          }
+        }
+        return base;
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_LEVELS));
     }
@@ -660,16 +800,15 @@
     // ================== 2. 状态变量 ==================
     let levels = loadLevels();
     let currentLevelIndex = 0;
-    let leftItems = [];   // [{ pairIdx, text }]
-    let rightItems = [];  // [{ pairIdx, text }]
-    let connections = []; // [{ leftIdx, rightIdx, points: [{x,y}], status: 'neutral'|'correct'|'wrong' }]
+    let leftItems = [];
+    let rightItems = [];
+    let connections = [];
     let showingAnswer = false;
     let checked = false;
-    let speechRate = 0.82; // 慢速适合小朋友听字音
+    let speechRate = 0.82;
 
-    // 交互状态（支持 Apple Pencil 拖拽连线 + 轻点朗读 + 点选兜底）
-    let activeDrag = null; // { pointerId, startSide, startIndex, startX, startY, moved, points: [{x,y}], hoverSide, hoverIndex }
-    let tapSelected = null; // { side, index } 如果轻点一边再轻点另一边也能连线
+    let activeDrag = null;
+    let tapSelected = null;
 
     // DOM
     const boardWrap = document.getElementById("boardWrap");
@@ -722,7 +861,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // 轻柔的 WebAudio 反馈音效（不依赖外部音频文件）
     let audioCtx = null;
     function playTone(freqs, duration = 0.14, type = "sine") {
       try {
@@ -776,6 +914,7 @@
 
     function initLevel(idx, keepInitialOrder = true) {
       currentLevelIndex = idx;
+      levelSelect.value = idx;
       const lv = levels[idx];
       connections = [];
       showingAnswer = false;
@@ -792,7 +931,6 @@
           text: lv.pairs[pairIdx].right
         }));
       } else {
-        // 打乱右侧顺序，且尽量避免全部与左侧同行
         let order = shuffleArray(lv.pairs.map((_, i) => i));
         if (order.length > 1 && order.every((v, i) => v === i)) {
           order.push(order.shift());
@@ -814,13 +952,11 @@
       rightCol.innerHTML = "";
 
       leftItems.forEach((item, idx) => {
-        const card = createCard("left", idx, item.text);
-        leftCol.appendChild(card);
+        leftCol.appendChild(createCard("left", idx, item.text));
       });
 
       rightItems.forEach((item, idx) => {
-        const card = createCard("right", idx, item.text);
-        rightCol.appendChild(card);
+        rightCol.appendChild(createCard("right", idx, item.text));
       });
     }
 
@@ -829,9 +965,10 @@
       div.className = "word-card";
       div.dataset.side = side;
       div.dataset.index = index;
+      const textCls = text.length >= 6 ? "word-text long-text" : "word-text";
       div.innerHTML = `
         <span class="speak-btn" aria-hidden="true">🔊</span>
-        <span class="word-text">${escapeHtml(text)}</span>
+        <span class="${textCls}">${escapeHtml(text)}</span>
         <span class="anchor-dot" aria-hidden="true"></span>
         <span class="result-badge"></span>
       `;
@@ -876,7 +1013,6 @@
       const cards = col.querySelectorAll(".word-card");
       for (const card of cards) {
         const r = card.getBoundingClientRect();
-        // 稍微扩大一点吸附范围（上下左右各 +16px），用 Apple Pencil 画线更顺手
         const pad = 16;
         if (
           clientX >= r.left - pad &&
@@ -897,7 +1033,6 @@
       const index = Number(card.dataset.index);
       const text = side === "left" ? leftItems[index].text : rightItems[index].text;
 
-      // 立即用语音朗读当前点到的字（在手势内同步触发，确保 iPad Safari 发声）
       speakText(text, card);
 
       const pt = getBoardPoint(e);
@@ -928,7 +1063,6 @@
       const dy = e.clientY - activeDrag.startClientY;
       if (!activeDrag.moved && Math.hypot(dx, dy) > 14) {
         activeDrag.moved = true;
-        // 一旦开始划笔，清除之前的点选态
         clearTapSelected();
       }
 
@@ -965,7 +1099,6 @@
       const oppSide = drag.startSide === "left" ? "right" : "left";
 
       if (drag.moved) {
-        // 拖拽结束：判断是否落到对面某个词条上
         const hitIdx = hitTestCard(e.clientX, e.clientY, oppSide);
         if (hitIdx !== null) {
           const leftIdx = drag.startSide === "left" ? drag.startIndex : hitIdx;
@@ -973,7 +1106,6 @@
           addConnection(leftIdx, rightIdx, drag.points);
         }
       } else {
-        // 轻点行为：除了已经朗读字音外，还支持“先点左边、再点右边”的辅助连线
         if (tapSelected && tapSelected.side !== drag.startSide) {
           const leftIdx = drag.startSide === "left" ? drag.startIndex : tapSelected.index;
           const rightIdx = drag.startSide === "right" ? drag.startIndex : tapSelected.index;
@@ -1003,22 +1135,18 @@
     }
 
     function addConnection(leftIdx, rightIdx, rawPoints) {
-      // 如果之前已经检查过，重新连线时重置检查状态
       if (checked) {
         checked = false;
         connections.forEach(c => c.status = "neutral");
       }
 
-      // 替换掉同一个左边或同一个右边已有的连线（方便小朋友直接改错）
       connections = connections.filter(c => c.leftIdx !== leftIdx && c.rightIdx !== rightIdx);
 
-      // 将手绘笔迹首尾自然对齐到两端圆点
       const pStart = getAnchorPoint("left", leftIdx);
       const pEnd = getAnchorPoint("right", rightIdx);
 
       let strokePts = null;
       if (rawPoints && rawPoints.length >= 4) {
-        // 如果是从右往左画的，反转一下，保持从左到右
         const first = rawPoints[0];
         const distStartLeft = Math.hypot(first.x - pStart.x, first.y - pStart.y);
         const distStartRight = Math.hypot(first.x - pEnd.x, first.y - pEnd.y);
@@ -1087,14 +1215,13 @@
       const lv = levels[currentLevelIndex];
       const fullSentences = lv.pairs.map(p => `${p.left}，${p.right}`).join("。");
       speakText(fullSentences);
-      showToast("🔊 正在按顺序朗读全部正确成语...");
+      showToast("🔊 正在按顺序朗读全部正确内容...");
     }
 
     function updateStatusUI() {
       const total = leftItems.length;
       progressPill.textContent = `已连 ${connections.length} / ${total}`;
 
-      // 清除卡片状态
       document.querySelectorAll(".word-card").forEach(card => {
         card.classList.remove("connected", "state-correct", "state-wrong");
         const badge = card.querySelector(".result-badge");
@@ -1185,7 +1312,6 @@
       const rect = boardWrap.getBoundingClientRect();
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      // 1. 先画“正确答案”参考线（如果已开启）
       if (showingAnswer) {
         leftItems.forEach((lItem, lIdx) => {
           const rIdx = rightItems.findIndex(r => r.pairIdx === lItem.pairIdx);
@@ -1198,7 +1324,6 @@
         });
       }
 
-      // 2. 画用户已连的线
       connections.forEach(conn => {
         const p1 = getAnchorPoint("left", conn.leftIdx);
         const p2 = getAnchorPoint("right", conn.rightIdx);
@@ -1212,11 +1337,9 @@
           dashed = true;
         }
 
-        // 如果开启了显示正确答案，稍微淡化用户连错的线避免遮挡
         const alpha = showingAnswer && conn.status === "wrong" ? 0.35 : 1;
 
         if (conn.points && conn.points.length >= 4 && !showingAnswer) {
-          // 保留孩子用 Apple Pencil 画出的真实流畅笔迹（端点跟随卡片最新位置）
           const pts = conn.points.slice();
           pts[0] = p1;
           pts[pts.length - 1] = p2;
@@ -1226,7 +1349,6 @@
         }
       });
 
-      // 3. 画正在拖拽中的实时笔迹
       if (activeDrag && activeDrag.moved && activeDrag.points.length >= 2) {
         drawSmoothPath(activeDrag.points, "#3B82F6", 4.5, false);
       }
@@ -1235,6 +1357,12 @@
     // ================== 8. 按钮与题库弹窗事件 ==================
     levelSelect.addEventListener("change", () => {
       initLevel(Number(levelSelect.value), true);
+    });
+
+    document.getElementById("nextLevelBtn").addEventListener("click", () => {
+      const nextIdx = (currentLevelIndex + 1) % levels.length;
+      initLevel(nextIdx, true);
+      showToast(`已切换：${levels[nextIdx].title}`);
     });
 
     speedBtn.addEventListener("click", () => {
@@ -1330,14 +1458,12 @@
       populateLevelSelect();
       initLevel(0, true);
       bankModal.classList.remove("open");
-      showToast("已恢复默认 4 关题库");
+      showToast("已恢复默认 15 关题库");
     });
 
-    // 窗口旋转/缩放时自动重绘连线
     window.addEventListener("resize", resizeCanvas);
     window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 200));
 
-    // 启动
     populateLevelSelect();
     initLevel(0, true);
   </script>
